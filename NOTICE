@@ -1,0 +1,33 @@
+Syncplay Web
+Copyright 2026 kirakashin and contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project is an unofficial client and is not affiliated with the Syncplay project.
+
+-------------------------------------------------------------------------------
+Code derived from Syncplay
+-------------------------------------------------------------------------------
+web/src/syncplay/protocol.ts, web/src/syncplay/client.ts and web/src/syncplay/util.ts
+are TypeScript ports of syncplay/protocols.py, syncplay/client.py and syncplay/utils.py from
+
+  Syncplay — https://github.com/syncplay/syncplay
+  Copyright (C) Syncplay contributors
+  Licensed under the Apache License, Version 2.0
+
+-------------------------------------------------------------------------------
+Third-party components shipped with the built web client
+-------------------------------------------------------------------------------
+These are NOT stored in this repository. `npm run libmedia` fetches them at build time
+and they are served unmodified as separate files under /libmedia/.
+
+  libmedia v1.4.0 (@libmedia/avplayer and the wasm decoders from dist/)
+  https://github.com/zhaohappy/libmedia
+  Copyright (C) 2024-present Gaoxing Zhao
+  Licensed under the GNU Lesser General Public License v3.0 or later.
+  The wasm decoders are built from FFmpeg (LGPL). No GPL components (x264/x265 encoders) are shipped.
+  The license text is served next to the files at /libmedia/COPYING.LGPLv3.
+  Corresponding source: tag v1.4.0 of the repository above.
+
+Bridge dependency:
+  ws — https://github.com/websockets/ws — MIT License

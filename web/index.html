@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Syncplay Web</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b8cff'/><path d='M12 9l12 7-12 7z' fill='white'/></svg>" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><span class="logo">▶</span> Syncplay&nbsp;Web</div>
+      <button id="room-btn" class="room-btn" title="Сменить комнату">Комната: <b id="room-name">—</b></button>
+      <button id="change-file" class="btn primary small file-btn" title="Открыть другой видеофайл">📂 <span id="change-file-label">Открыть файл</span></button>
+      <div class="spacer"></div>
+      <span id="conn" class="conn conn-disconnected" title=""><i></i><span>не подключено</span></span>
+      <button id="me" class="me-btn" title="Сменить имя / комнату / пароль">👤 <span id="me-name">—</span> ✎</button>
+    </header>
+
+    <main class="layout">
+      <section class="stage">
+        <div id="player-wrap" class="player-wrap no-file">
+          <div id="video" class="video"></div>
+          <div id="dropzone" class="dropzone">
+            <div class="dz-inner">
+              <div class="dz-icon">🎬</div>
+              <div class="dz-title">Перетащите видео сюда</div>
+              <div class="dz-sub">или</div>
+              <button id="open-btn" class="btn primary">Открыть файл</button>
+              <p class="dz-hint">MKV, MP4, WebM… Можно выбрать сразу видео и файл субтитров (.srt/.ass/.vtt).<br>Файл никуда не загружается — он играет прямо в браузере.</p>
+            </div>
+          </div>
+          <div id="osd" class="osd"></div>
+          <button id="audio-unlock" class="audio-unlock" hidden>🔇 Нажмите, чтобы включить звук</button>
+          <div id="busy" class="busy" hidden><div class="spinner"></div><span>Открываю файл…</span></div>
+          <div id="controls" class="controls">
+            <input id="seek" class="seek" type="range" min="0" max="1" step="0.1" value="0" />
+            <div class="ctl-row">
+              <button id="play-btn" class="icon-btn" title="Пауза / воспроизведение (пробел)">▶</button>
+              <span class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></span>
+              <div class="spacer"></div>
+              <label class="sel" title="Аудиодорожка">🔊 <select id="audio-sel"></select></label>
+              <label class="sel" title="Субтитры">💬 <select id="sub-sel"></select></label>
+              <button id="sub-add" class="icon-btn small" title="Загрузить внешние субтитры">＋сабы</button>
+              <input id="vol" class="vol" type="range" min="0" max="1" step="0.02" value="1" title="Громкость" />
+              <button id="fs-btn" class="icon-btn" title="Полный экран (F)">⛶</button>
+            </div>
+          </div>
+        </div>
+        <div class="fileinfo">
+          <span id="file-info">Файл не открыт</span>
+          <span class="spacer"></span>
+          <a class="src-link" href="https://github.com/kirakashin/syncplay-web" target="_blank" rel="noopener" title="Исходный код и лицензии (Apache-2.0; плеер libmedia — LGPL-3.0)">исходники</a>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="panel users-panel">
+          <div class="panel-head">
+            <h3>В комнате</h3>
+            <button id="ready-btn" class="btn small" title="Готовность — как в Syncplay">Я готов</button>
+          </div>
+          <ul id="users" class="users"></ul>
+        </div>
+        <div class="panel chat-panel">
+          <div class="panel-head"><h3>Чат и события</h3></div>
+          <div id="messages" class="messages"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" maxlength="150" placeholder="Сообщение…" autocomplete="off" />
+            <button class="btn primary small">➤</button>
+          </form>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="join-dlg" class="dlg">
+    <form method="dialog" id="join-form">
+      <h2 id="j-title">Вход в Syncplay</h2>
+      <label>Имя<input id="j-name" required maxlength="16" autocomplete="nickname" placeholder="как вас видят другие" /></label>
+      <label>Комната<input id="j-room" required maxlength="35" list="j-rooms" placeholder="например: kino" autocomplete="off" /></label>
+      <datalist id="j-rooms"></datalist>
+      <div id="j-room-chips" class="chips"></div>
+      <label>Пароль сервера<input id="j-pass" type="password" autocomplete="current-password" /></label>
+      <p class="muted">Те, кто сидит через приложение Syncplay, увидят вас в той же комнате. Ссылкой на комнату можно поделиться — она в адресной строке.</p>
+      <div class="dlg-actions">
+        <button id="j-cancel" class="btn ghost" value="cancel" formnovalidate hidden>Отмена</button>
+        <button id="j-ok" class="btn primary" value="ok">Войти</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="tracks-dlg" class="dlg wide">
+    <form method="dialog" id="tracks-form">
+      <h2>Дорожки</h2>
+      <p id="t-file" class="muted ellipsis"></p>
+      <div class="tracks-cols">
+        <fieldset>
+          <legend>Озвучка</legend>
+          <div id="t-audio" class="track-list"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Субтитры</legend>
+          <div id="t-subs" class="track-list"></div>
+          <button type="button" id="t-sub-add" class="btn ghost small">＋ Загрузить внешние…</button>
+        </fieldset>
+      </div>
+      <label class="check"><input type="checkbox" id="t-remember" checked /> Запомнить языки для следующих файлов</label>
+      <p id="t-warn" class="warn" hidden></p>
+      <div class="dlg-actions">
+        <button class="btn ghost" value="cancel" formnovalidate>Отмена</button>
+        <button class="btn primary" value="ok">Смотреть</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="file-input" hidden multiple accept="video/*,audio/*,.mkv,.mka,.mp4,.m4v,.webm,.avi,.ts,.m2ts,.mov,.flv,.srt,.ass,.ssa,.vtt" />
+  <input type="file" id="sub-input" hidden accept=".srt,.ass,.ssa,.vtt" />
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

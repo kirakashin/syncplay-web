@@ -1,0 +1,13 @@
+{
+  "name": "syncplay-web-e2e",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "End-to-end tests: two Chrome instances in one Syncplay room",
+  "scripts": {
+    "sync": "node sync-test.cjs",
+    "settings": "node settings-test.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

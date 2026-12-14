@@ -1,0 +1,18 @@
+{
+  "name": "syncplay-ws-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebSocket to TCP bridge for the Syncplay protocol",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kirakashin/syncplay-web"
+  }
+}
